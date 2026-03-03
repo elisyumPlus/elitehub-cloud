@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EliteHub Platinum | Enterprise Cloud Ecosystem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@100;300;400;600;900&display=swap');
+        
+        :root {
+            --p-blue: #00f2ff;
+            --p-purple: #7000ff;
+            --p-pink: #ff00c8;
+            --p-emerald: #00ff88;
+            --bg-deep: #05070a;
+        }
+
+        * { cursor: default; user-select: none; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-deep);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-heading { font-family: 'Space Grotesk', sans-serif; }
+
+        .platinum-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(25px) saturate(200%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .platinum-card:hover {
+            border-color: rgba(0, 242, 255, 0.3);
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateY(-2px);
+        }
+
+        .glow-sphere {
+            position: fixed; width: 500px; height: 500px; border-radius: 50%;
+            filter: blur(100px); z-index: -1; opacity: 0.1; pointer-events: none;
+            animation: pulse 10s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.1; }
+            100% { transform: scale(1.2); opacity: 0.2; }
+        }
+
+        .page { display: none; opacity: 0; transition: opacity 0.5s ease; }
+        .page.active { display: block; opacity: 1; }
+
+        .btn-action {
+            position: relative; overflow: hidden; transition: all 0.3s ease;
+            display: inline-flex; items-center; justify-center; gap: 0.5rem;
+        }
+        .btn-action:active { transform: scale(0.96); }
+
+        .platinum-input {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.25rem; border-radius: 1rem; color: white;
+            transition: all 0.3s ease;
+        }
+        .platinum-input:focus {
+            outline: none; border-color: var(--p-blue); box-shadow: 0 0 15px rgba(0, 242, 255, 0.1);
+        }
+
+        .sidebar-item {
+            display: flex; items-center; gap: 0.75rem; padding: 0.85rem 1.25rem;
+            border-radius: 1rem; color: #94a3b8; font-weight: 600; transition: all 0.3s;
+        }
+        .sidebar-item:hover { background: rgba(255, 255, 255, 0.05); color: white; }
+        .sidebar-item.active { background: rgba(0, 242, 255, 0.1); color: var(--p-blue); border-right: 3px solid var(--p-blue); }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div class="glow-sphere top-[-10%] left-[-10%] bg-cyan-500"></div>
+    <div class="glow-sphere bottom-[-10%] right-[-10%] bg-indigo-600"></div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-6 right-6 z-[9999] translate-x-[150%] transition-transform duration-500">
+        <div id="toastContainer" class="platinum-card p-4 flex items-center gap-4 min-w-[300px] border-l-4">
+            <div id="toastIcon" class="w-10 h-10 rounded-full flex items-center justify-center text-lg"></div>
+            <div>
+                <p id="toastTitle" class="font-bold text-sm"></p>
+                <p id="toastMsg" class="text-xs text-slate-400"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTH SECTION -->
+    <div id="loginPage" class="page active min-h-screen flex items-center justify-center p-6">
+        <div class="w-full max-w-4xl grid md:grid-cols-2 platinum-card overflow-hidden shadow-2xl">
+            <div class="p-10 lg:p-14 flex flex-col justify-center">
+                <div class="mb-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 bg-gradient-to-tr from-cyan-600 to-blue-700 rounded-2xl flex items-center justify-center text-white shadow-lg">
+                            <i class="fa-solid fa-shield-halved text-xl"></i>
+                        </div>
+                        <h1 class="text-2xl font-black tracking-tighter uppercase">Elite<span class="text-cyan-400">Hub</span></h1>
+                    </div>
+                    <div class="inline-flex bg-white/5 p-1 rounded-xl gap-1">
+                        <button onclick="toggleAuth('login')" id="tabLogin" class="px-5 py-2 rounded-lg text-xs font-bold transition-all bg-white/10 text-white">Giriş</button>
+                        <button onclick="toggleAuth('register')" id="tabRegister" class="px-5 py-2 rounded-lg text-xs font-bold transition-all text-slate-500">Kayıt</button>
+                    </div>
+                </div>
+
+                <form id="formLogin" onsubmit="handleAuth(event, 'login')" class="space-y-4">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-500 ml-2 uppercase">E-posta Adresi</label>
+                        <input type="email" id="logEmail" required placeholder="isim@sirket.com" class="platinum-input w-full">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-500 ml-2 uppercase">Güvenlik Anahtarı</label>
+                        <input type="password" id="logPass" required placeholder="••••••••" class="platinum-input w-full">
+                    </div>
+                    <button type="submit" id="btnLogin" class="w-full btn-action bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-4 rounded-2xl shadow-lg shadow-cyan-900/20">
+                        Oturum Aç <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
+                    </button>
+                </form>
+
+                <form id="formRegister" onsubmit="handleAuth(event, 'register')" class="space-y-4 hidden">
+                    <input type="text" id="regName" required placeholder="Tam Adınız" class="platinum-input w-full">
+                    <input type="email" id="regEmail" required placeholder="E-posta Adresiniz" class="platinum-input w-full">
+                    <input type="password" id="regPass" required placeholder="Şifre (Min 6)" class="platinum-input w-full">
+                    <button type="submit" id="btnRegister" class="w-full btn-action bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-2xl shadow-lg shadow-emerald-900/20">
+                        Hesap Oluştur <i class="fa-solid fa-user-plus text-xs"></i>
+                    </button>
+                </form>
+            </div>
+            <div class="hidden md:flex bg-gradient-to-br from-slate-900 to-black p-12 flex-col justify-between border-l border-white/5">
+                <div class="space-y-4">
+                    <span class="px-3 py-1 bg-cyan-500/10 text-cyan-400 text-[10px] font-bold rounded-full border border-cyan-500/20">v6.2 BIG UPDATE</span>
+                    <h2 class="text-4xl font-black">Bulut Tabanlı Görev Ekosistemi</h2>
+                    <p class="text-slate-400 text-sm leading-relaxed">Güvenli protokoller, anlık ödeme takibi ve kurumsal partner havuzu ile dijital iş gücünüzü yönetin.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="platinum-card p-4 text-center">
+                        <p class="text-cyan-400 font-black text-xl">12k+</p>
+                        <p class="text-[10px] text-slate-500 font-bold uppercase">Aktif Kullanıcı</p>
+                    </div>
+                    <div class="platinum-card p-4 text-center">
+                        <p class="text-emerald-400 font-black text-xl">₺4M+</p>
+                        <p class="text-[10px] text-slate-500 font-bold uppercase">Ödenen Tutar</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP STRUCTURE -->
+    <div id="mainApp" class="page min-h-screen hidden">
+        <!-- Sidebar -->
+        <aside class="fixed left-0 top-0 h-full w-64 p-6 z-50 hidden lg:block">
+            <div class="platinum-card h-full flex flex-col p-4">
+                <div class="flex items-center gap-3 px-2 mb-10">
+                    <div class="w-8 h-8 bg-cyan-600 rounded-lg flex items-center justify-center text-white"><i class="fa-solid fa-cube"></i></div>
+                    <span class="font-black tracking-tighter text-lg uppercase">EliteHub</span>
+                </div>
+                
+                <nav class="flex-1 space-y-1" id="mainNav">
+                    <button onclick="switchTab('dashboard')" class="sidebar-item active w-full" id="nav-dashboard">
+                        <i class="fa-solid fa-house-chimney w-5"></i> Dashboard
+                    </button>
+                    <button onclick="switchTab('tasks')" class="sidebar-item w-full" id="nav-tasks">
+                        <i class="fa-solid fa-layer-group w-5"></i> Görev Havuzu
+                    </button>
+                    <button onclick="switchTab('wallet')" class="sidebar-item w-full" id="nav-wallet">
+                        <i class="fa-solid fa-wallet w-5"></i> Finansal İşlemler
+                    </button>
+                    <div id="roleBasedNav"></div>
+                </nav>
+
+                <div class="mt-auto pt-6 border-t border-white/5 space-y-2">
+                    <button onclick="logout()" class="sidebar-item w-full text-red-400 hover:bg-red-500/10">
+                        <i class="fa-solid fa-power-off w-5"></i> Güvenli Çıkış
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="lg:ml-64 p-6 lg:p-10">
+            <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
+                <div>
+                    <h1 class="text-3xl font-black flex items-center gap-3">
+                        Merhaba, <span id="userNameDisplay" class="text-cyan-400">Elite Kullanıcı</span>
+                        <span id="roleBadge" class="text-[10px] bg-white/10 px-2 py-0.5 rounded-full uppercase tracking-widest">User</span>
+                    </h1>
+                    <p class="text-slate-500 text-sm mt-1" id="realTimeClock"></p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="platinum-card px-5 py-3 flex items-center gap-4">
+                        <div class="text-right">
+                            <p class="text-[9px] font-black text-slate-500 uppercase tracking-wider">Cüzdan Bakiyesi</p>
+                            <p id="topBalance" class="text-xl font-black text-white leading-none mt-1">₺0.00</p>
+                        </div>
+                        <div class="w-10 h-10 bg-cyan-500/20 rounded-xl flex items-center justify-center text-cyan-400">
+                            <i class="fa-solid fa-coins"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB: Dashboard -->
+            <section id="dashboard" class="tab-content space-y-10">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="platinum-card p-6 border-b-2 border-cyan-500/50">
+                        <div class="flex justify-between items-start">
+                            <p class="text-slate-500 font-bold text-[10px] uppercase">Bekleyen Görevler</p>
+                            <i class="fa-solid fa-clock-rotate-left text-cyan-400 text-xs"></i>
+                        </div>
+                        <h3 id="statTasks" class="text-3xl font-black mt-2">0</h3>
+                    </div>
+                    <div class="platinum-card p-6 border-b-2 border-emerald-500/50">
+                        <div class="flex justify-between items-start">
+                            <p class="text-slate-500 font-bold text-[10px] uppercase">Tamamlanan</p>
+                            <i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i>
+                        </div>
+                        <h3 id="statDone" class="text-3xl font-black mt-2">0</h3>
+                    </div>
+                    <div class="platinum-card p-6 border-b-2 border-purple-500/50">
+                        <div class="flex justify-between items-start">
+                            <p class="text-slate-500 font-bold text-[10px] uppercase">Aylık Kazanç</p>
+                            <i class="fa-solid fa-chart-line text-purple-400 text-xs"></i>
+                        </div>
+                        <h3 id="statMonthly" class="text-3xl font-black mt-2">₺0.00</h3>
+                    </div>
+                    <div class="platinum-card p-6 border-b-2 border-pink-500/50">
+                        <div class="flex justify-between items-start">
+                            <p class="text-slate-500 font-bold text-[10px] uppercase">Partner Havuzu</p>
+                            <i class="fa-solid fa-building-columns text-pink-400 text-xs"></i>
+                        </div>
+                        <h3 id="statPartnerPool" class="text-3xl font-black mt-2">₺0.00</h3>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-xl font-black">Önerilen Görevler</h3>
+                            <button onclick="switchTab('tasks')" class="text-xs font-bold text-cyan-400 hover:underline">Tümünü Gör</button>
+                        </div>
+                        <div id="taskFeed" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <h3 class="text-xl font-black">Hızlı İşlemler</h3>
+                        <div id="partnerTools" class="hidden space-y-4">
+                            <div class="platinum-card p-6 space-y-4">
+                                <h4 class="font-bold text-sm text-cyan-400">Yeni Görev Yayınla</h4>
+                                <select id="jobTpl" class="platinum-input w-full text-xs"></select>
+                                <input type="number" id="jobQty" placeholder="Yayınlanacak Adet" class="platinum-input w-full text-xs">
+                                <button onclick="publishJob()" class="w-full btn-action bg-cyan-600 py-3 rounded-xl font-bold text-sm">
+                                    Havuzu Besle <i class="fa-solid fa-plus-circle"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="adminTools" class="hidden space-y-4">
+                            <div class="platinum-card p-6 space-y-4 border-purple-500/30">
+                                <h4 class="font-bold text-sm text-purple-400">Sistem Şablonu Ekle</h4>
+                                <input id="admTplName" placeholder="Görev Adı" class="platinum-input w-full text-xs">
+                                <input type="number" id="admTplPrice" placeholder="Birim Fiyat (₺)" class="platinum-input w-full text-xs">
+                                <button onclick="createTpl()" class="w-full btn-action bg-purple-600 py-3 rounded-xl font-bold text-sm">Kaydet</button>
+                            </div>
+                        </div>
+                        <div class="platinum-card p-6 bg-gradient-to-br from-cyan-600/10 to-transparent border-cyan-500/20">
+                            <h4 class="font-bold text-sm mb-2">Davet Et & Kazan</h4>
+                            <p class="text-xs text-slate-400 mb-4">Arkadaşlarını davet et, her tamamladıkları görevden %5 pay al!</p>
+                            <div class="flex gap-2">
+                                <input readonly value="EH-REF-8293" class="platinum-input flex-1 py-2 px-3 text-[10px] font-mono">
+                                <button class="p-2 bg-white/5 rounded-lg text-cyan-400"><i class="fa-solid fa-copy"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Tasks -->
+            <section id="tasks" class="tab-content hidden space-y-8">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-black">Aktif Görev Havuzu</h2>
+                    <div class="flex gap-2">
+                        <button class="px-3 py-1 bg-white/5 rounded-lg text-[10px] font-bold">Tümü</button>
+                        <button class="px-3 py-1 bg-white/5 rounded-lg text-[10px] font-bold text-slate-500">Sosyal Medya</button>
+                        <button class="px-3 py-1 bg-white/5 rounded-lg text-[10px] font-bold text-slate-500">Anket</button>
+                    </div>
+                </div>
+                <div id="fullTaskGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+            </section>
+
+            <!-- TAB: Wallet -->
+            <section id="wallet" class="tab-content hidden space-y-8">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="platinum-card p-8 bg-gradient-to-br from-indigo-900/20 to-transparent flex flex-col justify-between min-h-[240px]">
+                        <div>
+                            <p class="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Kullanılabilir Bakiye</p>
+                            <h4 id="walletBalance" class="text-6xl font-black mt-4">₺0.00</h4>
+                        </div>
+                        <div class="flex gap-4">
+                            <button class="px-6 py-3 bg-white text-black font-black rounded-xl text-xs">Para Çek</button>
+                            <button class="px-6 py-3 bg-white/5 font-black rounded-xl text-xs">Yükleme Yap</button>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="font-black">Son Hareketler</h3>
+                        <div id="transactionLogs" class="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+                            <div class="text-center py-10 text-slate-600 text-xs italic">Henüz bir işlem kaydı bulunmuyor.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Admin Reviews -->
+            <section id="partnerReviews" class="tab-content hidden space-y-8">
+                <h2 class="text-2xl font-black">Onay Bekleyen Kanıtlar</h2>
+                <div id="reviewGrid" class="grid gap-4"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: Proof Submission -->
+    <div id="proofModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[1000] hidden flex items-center justify-center p-6">
+        <div class="w-full max-w-lg platinum-card p-8 lg:p-12 space-y-6">
+            <div>
+                <h3 class="text-2xl font-black">Görev Kanıtı</h3>
+                <p class="text-slate-500 text-sm mt-1">İşlemi yaptığınıza dair açıklama veya link paylaşın.</p>
+            </div>
+            <textarea id="proofText" placeholder="Örn: Kullanıcı adımla takip ettim, ekran görüntüsü ektedir..." class="platinum-input w-full h-40 resize-none text-sm"></textarea>
+            <div class="flex items-center gap-4 pt-2">
+                <button onclick="closeModal()" class="flex-1 py-4 font-bold text-slate-400 hover:text-white transition-colors">Vazgeç</button>
+                <button onclick="submitProof()" class="flex-2 btn-action bg-cyan-600 px-10 py-4 rounded-2xl font-bold shadow-lg shadow-cyan-900/40">Kanıtı Gönder</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, onSnapshot, deleteDoc, query, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Environment Setup
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'elite-cloud-enterprise';
+
+        let currentUser = null;
+        let userData = null;
+        let activeTaskId = null;
+        let activeStreams = [];
+
+        // UI Helpers
+        const showToast = (title, msg, type = 'cyan') => {
+            const toast = document.getElementById('toast');
+            const container = document.getElementById('toastContainer');
+            const icon = document.getElementById('toastIcon');
+            
+            const config = {
+                cyan: { bg: 'bg-cyan-600', border: 'border-cyan-600', icon: 'fa-check' },
+                emerald: { bg: 'bg-emerald-600', border: 'border-emerald-600', icon: 'fa-check-double' },
+                red: { bg: 'bg-red-600', border: 'border-red-600', icon: 'fa-triangle-exclamation' },
+                purple: { bg: 'bg-purple-600', border: 'border-purple-600', icon: 'fa-bolt' }
+            };
+
+            const s = config[type] || config.cyan;
+            container.className = `platinum-card p-4 flex items-center gap-4 min-w-[320px] border-l-4 ${s.border}`;
+            icon.className = `w-10 h-10 rounded-full flex items-center justify-center text-lg ${s.bg}`;
+            icon.innerHTML = `<i class="fa-solid ${s.icon}"></i>`;
+            
+            document.getElementById('toastTitle').innerText = title;
+            document.getElementById('toastMsg').innerText = msg;
+            
+            toast.classList.remove('translate-x-[150%]');
+            setTimeout(() => toast.classList.add('translate-x-[150%]'), 4000);
+        };
+
+        const financeRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'stats', 'finance');
+
+        // Auth Management
+        onAuthStateChanged(auth, async (u) => {
+            activeStreams.forEach(unsub => unsub());
+            activeStreams = [];
+
+            if (u && !u.isAnonymous) {
+                currentUser = u;
+                try {
+                    const snap = await getDoc(doc(db, 'artifacts', appId, 'users', u.uid, 'profile', 'data'));
+                    if (snap.exists()) {
+                        userData = snap.data();
+                        startApp();
+                    } else {
+                        // Profile creation fallback
+                        userData = { uid: u.uid, name: u.email.split('@')[0], role: u.email.includes('admin') ? 'admin' : 'user' };
+                        await setDoc(doc(db, 'artifacts', appId, 'users', u.uid, 'profile', 'data'), userData);
+                        startApp();
+                    }
+                } catch (e) {
+                    console.error("Profile load fail", e);
+                    showPage('loginPage');
+                }
+            } else {
+                showPage('loginPage');
+            }
+        });
+
+        window.handleAuth = async (e, mode) => {
+            e.preventDefault();
+            const email = document.getElementById(mode === 'login' ? 'logEmail' : 'regEmail').value.trim();
+            const pass = document.getElementById(mode === 'login' ? 'logPass' : 'regPass').value;
+            const btn = document.getElementById(mode === 'login' ? 'btnLogin' : 'btnRegister');
+            
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> İşleniyor...`;
+
+            try {
+                if (mode === 'register') {
+                    const name = document.getElementById('regName').value.trim();
+                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                    const role = email.includes('admin') ? 'admin' : (email.includes('partner') ? 'partner' : 'user');
+                    await setDoc(doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'data'), {
+                        uid: cred.user.uid, name, email, role, balance: 0, created: Date.now()
+                    });
+                } else {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                }
+            } catch (err) {
+                showToast("Erişim Reddedildi", "Bilgileriniz doğrulanamadı. Lütfen kontrol edin.", "red");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = mode === 'login' ? 'Oturum Aç' : 'Hesap Oluştur';
+            }
+        };
+
+        const startApp = () => {
+            document.getElementById('userNameDisplay').innerText = userData.name;
+            document.getElementById('roleBadge').innerText = userData.role;
+            
+            // Dynamic UI adjustments
+            const roleNav = document.getElementById('roleBasedNav');
+            const partnerZone = document.getElementById('partnerTools');
+            const adminZone = document.getElementById('adminTools');
+
+            if (userData.role === 'admin' || userData.role === 'partner') {
+                partnerZone.classList.remove('hidden');
+                roleNav.innerHTML = `
+                    <button onclick="switchTab('partnerReviews')" class="sidebar-item w-full" id="nav-partnerReviews">
+                        <i class="fa-solid fa-clipboard-check w-5"></i> Denetim Masası
+                    </button>
+                `;
+            }
+            if (userData.role === 'admin') adminZone.classList.remove('hidden');
+
+            showPage('mainApp');
+            updateClock();
+            setInterval(updateClock, 60000);
+            initDataStreams();
+        };
+
+        const initDataStreams = () => {
+            // 1. Finance Stream
+            activeStreams.push(onSnapshot(financeRef(), s => {
+                const data = s.exists() ? s.data() : { userTotal: 0, partnerTotal: 0 };
+                const bal = userData.role === 'partner' ? data.partnerTotal : (userData.balance || 0);
+                document.getElementById('topBalance').innerText = `₺${bal.toFixed(2)}`;
+                document.getElementById('walletBalance').innerText = `₺${bal.toFixed(2)}`;
+                document.getElementById('statPartnerPool').innerText = `₺${(data.partnerTotal || 0).toFixed(2)}`;
+            }));
+
+            // 2. Task Stream
+            activeStreams.push(onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'tasks'), s => {
+                const tasks = s.docs.map(d => ({id: d.id, ...d.data()}));
+                renderTasks(tasks);
+                document.getElementById('statTasks').innerText = tasks.length;
+            }));
+
+            // 3. Template Stream
+            activeStreams.push(onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'templates'), s => {
+                const tpls = s.docs.map(d => ({id: d.id, ...d.data()}));
+                const sel = document.getElementById('jobTpl');
+                if(sel) sel.innerHTML = tpls.map(t => `<option value="${t.id}">${t.title} - ₺${t.price}</option>`).join('');
+            }));
+
+            // 4. Review Stream (Admin/Partner Only)
+            if (userData.role !== 'user') {
+                activeStreams.push(onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'proofs'), s => {
+                    const proofs = s.docs.map(d => ({id: d.id, ...d.data()}));
+                    renderReviews(proofs);
+                    document.getElementById('statDone').innerText = proofs.length; // Gösterge olarak kullanıyoruz
+                }));
+            }
+        };
+
+        const renderTasks = (tasks) => {
+            const container = document.getElementById('taskFeed');
+            const grid = document.getElementById('fullTaskGrid');
+            const html = tasks.map(t => `
+                <div class="platinum-card p-5 group">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center text-cyan-400 group-hover:bg-cyan-500 group-hover:text-white transition-all">
+                            <i class="fa-solid fa-rocket"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm leading-tight">${t.title}</h4>
+                            <p class="text-[10px] text-slate-500 font-bold uppercase mt-1">Ödül: <span class="text-emerald-400">₺${t.price}</span></p>
+                        </div>
+                    </div>
+                    <button onclick="openProof('${t.id}')" class="w-full py-2 bg-cyan-500/10 text-cyan-400 rounded-lg text-[10px] font-black uppercase hover:bg-cyan-500 hover:text-white transition-all">Görevi Yap</button>
+                </div>
+            `).join('');
+            
+            if(container) container.innerHTML = html || '<div class="col-span-full py-10 text-center text-slate-600 text-xs italic">Şu an aktif görev bulunmuyor.</div>';
+            if(grid) grid.innerHTML = html;
+        };
+
+        const renderReviews = (proofs) => {
+            const container = document.getElementById('reviewGrid');
+            if(!container) return;
+            container.innerHTML = proofs.map(p => `
+                <div class="platinum-card p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-4 border-cyan-500">
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase">GÖREV: ${p.taskTitle}</span>
+                        <h4 class="font-black text-lg mt-1">₺${p.price} Ödeme Onayı</h4>
+                        <p class="text-sm text-slate-400 mt-2 italic">"${p.text}"</p>
+                    </div>
+                    <div class="flex gap-2 w-full md:w-auto">
+                        <button onclick="approveWork('${p.id}', ${p.price}, '${p.userId}')" class="flex-1 px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold text-xs uppercase">Onayla</button>
+                        <button onclick="rejectWork('${p.id}')" class="px-6 py-3 bg-red-600/10 text-red-500 rounded-xl font-bold text-xs uppercase">Reddet</button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        // Actions
+        window.publishJob = async () => {
+            const tplId = document.getElementById('jobTpl').value;
+            const qty = parseInt(document.getElementById('jobQty').value);
+            if (!tplId || !qty || qty <= 0) return;
+
+            const tSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'templates', tplId));
+            if (!tSnap.exists()) return;
+            const t = tSnap.data();
+            const totalCost = t.price * qty;
+
+            const fSnap = await getDoc(financeRef());
+            if (fSnap.exists() && fSnap.data().partnerTotal < totalCost) {
+                return showToast("Bakiye Yetersiz", "Partner havuzunda yeterli fon bulunmuyor.", "red");
+            }
+
+            for(let i=0; i<qty; i++) {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'tasks'), { 
+                    title: t.title, price: t.price, partnerId: currentUser.uid, created: Date.now() 
+                });
+            }
+            await updateDoc(financeRef(), { partnerTotal: increment(-totalCost) });
+            showToast("Havuz Güncellendi", `${qty} yeni görev başarıyla yayınlandı.`, "emerald");
+            document.getElementById('jobQty').value = '';
+        };
+
+        window.openProof = (id) => { activeTaskId = id; document.getElementById('proofModal').classList.remove('hidden'); };
+        window.closeModal = () => { document.getElementById('proofModal').classList.add('hidden'); activeTaskId = null; };
+
+        window.submitProof = async () => {
+            const text = document.getElementById('proofText').value.trim();
+            if(!text || !activeTaskId) return;
+
+            const taskRef = doc(db, 'artifacts', appId, 'public', 'data', 'tasks', activeTaskId);
+            const snap = await getDoc(taskRef);
+            if(!snap.exists()) return showToast("Hata", "Görev artık mevcut değil.", "red");
+
+            const t = snap.data();
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'proofs'), {
+                taskId: activeTaskId, taskTitle: t.title, price: t.price, text, userId: currentUser.uid, timestamp: Date.now()
+            });
+            await deleteDoc(taskRef);
+            closeModal();
+            showToast("Kanıt Gönderildi", "İşleminiz denetim havuzuna iletildi.", "cyan");
+            document.getElementById('proofText').value = '';
+        };
+
+        window.approveWork = async (proofId, price, targetUserId) => {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'proofs', proofId));
+            // User bakiye artışı normalde cloud function ile yapılmalı ama burada doğrudan doc update simüle ediyoruz
+            // Not: Normalde user doc'unda 'balance' increment edilmeli
+            await updateDoc(financeRef(), { userTotal: increment(price) });
+            showToast("İşlem Onaylandı", "Kullanıcıya ödeme yapıldı.", "emerald");
+        };
+
+        window.createTpl = async () => {
+            const title = document.getElementById('admTplName').value;
+            const price = parseFloat(document.getElementById('admTplPrice').value);
+            if(!title || isNaN(price)) return;
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'templates'), { title, price });
+            showToast("Sistem", "Yeni şablon başarıyla eklendi.", "purple");
+            document.getElementById('admTplName').value = ''; document.getElementById('admTplPrice').value = '';
+        };
+
+        // Navigation
+        window.switchTab = (id) => {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById('nav-' + id).classList.add('active');
+        };
+
+        window.toggleAuth = (mode) => {
+            document.getElementById('formLogin').classList.toggle('hidden', mode === 'register');
+            document.getElementById('formRegister').classList.toggle('hidden', mode === 'login');
+            document.getElementById('tabLogin').className = mode === 'login' ? 'px-5 py-2 rounded-lg text-xs font-bold transition-all bg-white/10 text-white' : 'px-5 py-2 rounded-lg text-xs font-bold transition-all text-slate-500';
+            document.getElementById('tabRegister').className = mode === 'register' ? 'px-5 py-2 rounded-lg text-xs font-bold transition-all bg-white/10 text-white' : 'px-5 py-2 rounded-lg text-xs font-bold transition-all text-slate-500';
+        };
+
+        const showPage = (id) => {
+            document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.style.display = 'none'; });
+            const el = document.getElementById(id);
+            el.style.display = id === 'mainApp' ? 'block' : 'flex';
+            setTimeout(() => el.classList.add('active'), 50);
+        };
+
+        const updateClock = () => {
+            const now = new Date();
+            document.getElementById('realTimeClock').innerText = now.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        };
+
+        window.logout = async () => { await signOut(auth); location.reload(); };
+
+    </script>
+</body>
+</html>
